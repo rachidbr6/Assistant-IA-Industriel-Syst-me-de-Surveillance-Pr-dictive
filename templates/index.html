@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assistant IA Industriel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:#050a0f; --bg2:#080f18; --panel:#0a1628; --border:#1a3a5c; --border2:#0f2540;
+            --accent:#00d4ff; --accent2:#0090cc; --accent3:#00ff9d;
+            --warn:#ff6b35; --danger:#ff2d55;
+            --text:#c8dff0; --text2:#6a8fad; --text3:#3a5f7a;
+            --glow:0 0 20px rgba(0,212,255,0.3);
+        }
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'Rajdhani',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+        body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+        body::after{content:'';position:fixed;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(ellipse at 60% 20%,rgba(0,144,204,0.06) 0%,transparent 50%),radial-gradient(ellipse at 20% 80%,rgba(0,255,157,0.04) 0%,transparent 40%);pointer-events:none;z-index:0;}
+        header{position:relative;z-index:10;border-bottom:1px solid var(--border);background:linear-gradient(180deg,rgba(8,15,24,0.95),rgba(5,10,15,0.9));backdrop-filter:blur(10px);}
+        .header-top{display:flex;align-items:center;justify-content:space-between;padding:16px 40px;border-bottom:1px solid var(--border2);}
+        .logo-area{display:flex;align-items:center;gap:16px;}
+        .logo-icon{width:44px;height:44px;border:1.5px solid var(--accent);border-radius:4px;display:flex;align-items:center;justify-content:center;position:relative;box-shadow:var(--glow),inset 0 0 20px rgba(0,212,255,0.05);}
+        .logo-icon::before{content:'';position:absolute;inset:3px;border:1px solid rgba(0,212,255,0.3);border-radius:2px;}
+        .logo-icon svg{width:22px;height:22px;}
+        .logo-text h1{font-family:'Orbitron',monospace;font-size:1rem;font-weight:700;color:var(--accent);letter-spacing:2px;text-transform:uppercase;}
+        .logo-text p{font-family:'Share Tech Mono',monospace;font-size:0.7rem;color:var(--text3);letter-spacing:1px;margin-top:2px;}
+        .header-status{display:flex;align-items:center;gap:24px;}
+        .status-item{display:flex;align-items:center;gap:8px;font-family:'Share Tech Mono',monospace;font-size:0.72rem;color:var(--text2);}
+        .pulse-dot{width:7px;height:7px;border-radius:50%;background:var(--accent3);box-shadow:0 0 8px var(--accent3);animation:pulse 2s ease-in-out infinite;}
+        @keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.5;transform:scale(0.8);}}
+        .header-bar{display:flex;padding:0 40px;}
+        .nav-tab{font-family:'Share Tech Mono',monospace;font-size:0.72rem;letter-spacing:1.5px;color:var(--text3);padding:10px 20px;border-right:1px solid var(--border2);cursor:pointer;transition:all 0.2s;text-transform:uppercase;user-select:none;}
+        .nav-tab.active{color:var(--accent);border-bottom:2px solid var(--accent);background:rgba(0,212,255,0.05);}
+        .nav-tab:hover:not(.active){color:var(--text2);background:rgba(0,212,255,0.02);}
+        .page{display:none;position:relative;z-index:1;}
+        .page.active{display:block;}
+        main{max-width:1200px;margin:0 auto;padding:32px 40px;}
+        .scan-line{position:fixed;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:0;z-index:100;pointer-events:none;}
+        .scan-line.active{opacity:0.6;animation:scan 1.5s linear infinite;}
+        @keyframes scan{0%{top:0;}100%{top:100vh;}}
+        .actions-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;}
+        .section-label{font-family:'Share Tech Mono',monospace;font-size:0.7rem;color:var(--text3);letter-spacing:2px;text-transform:uppercase;}
+        .btn-group{display:flex;gap:12px;}
+        .btn{font-family:'Rajdhani',sans-serif;font-size:0.9rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;padding:10px 24px;border:1px solid;border-radius:2px;cursor:pointer;transition:all 0.2s;position:relative;overflow:hidden;background:transparent;}
+        .btn::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity 0.2s;}
+        .btn:hover::before{opacity:1;}
+        .btn:disabled{opacity:0.35;cursor:not-allowed;}
+        .btn-primary{color:var(--accent);border-color:var(--accent);}
+        .btn-primary::before{background:rgba(0,212,255,0.1);}
+        .btn-primary:hover:not(:disabled){box-shadow:var(--glow),inset 0 0 20px rgba(0,212,255,0.1);color:#fff;}
+        .btn-danger{color:var(--warn);border-color:var(--warn);}
+        .btn-danger::before{background:rgba(255,107,53,0.1);}
+        .btn-danger:hover:not(:disabled){box-shadow:0 0 20px rgba(255,107,53,0.3);color:#fff;}
+        .btn-ghost{color:var(--text2);border-color:var(--border);}
+        .btn-ghost::before{background:rgba(255,255,255,0.03);}
+        .panel{background:var(--panel);border:1px solid var(--border);border-radius:2px;position:relative;overflow:hidden;}
+        .panel::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent2),transparent);opacity:0.6;}
+        .corner{position:absolute;width:8px;height:8px;border-color:var(--accent);border-style:solid;opacity:0.4;}
+        .corner.tl{top:4px;left:4px;border-width:1px 0 0 1px;}
+        .corner.tr{top:4px;right:4px;border-width:1px 1px 0 0;}
+        .corner.bl{bottom:4px;left:4px;border-width:0 0 1px 1px;}
+        .corner.br{bottom:4px;right:4px;border-width:0 1px 1px 0;}
+        .panel-header{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--border2);}
+        .panel-title{font-family:'Share Tech Mono',monospace;font-size:0.68rem;letter-spacing:2px;color:var(--text2);text-transform:uppercase;}
+        .panel-tag{font-family:'Share Tech Mono',monospace;font-size:0.6rem;color:var(--text3);letter-spacing:1px;}
+        .panel-body{padding:20px;}
+
+        /* PAGE 1 */
+        .grid-main{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+        .span3{grid-column:span 3;} .span2{grid-column:span 2;} .span1{grid-column:span 1;}
+        .sensors-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+        .sensor-card{background:var(--bg2);border:1px solid var(--border2);border-radius:2px;padding:20px;position:relative;overflow:hidden;transition:border-color 0.3s;}
+        .sensor-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:0.3;}
+        .sensor-card.anomaly{border-color:var(--danger);}
+        .sensor-card.anomaly::before{background:linear-gradient(90deg,transparent,var(--danger),transparent);opacity:0.6;}
+        .sensor-label{font-family:'Share Tech Mono',monospace;font-size:0.65rem;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+        .sensor-label::before{content:'';width:3px;height:3px;background:var(--accent);border-radius:50%;}
+        .sensor-value{font-family:'Orbitron',monospace;font-size:2.4rem;font-weight:700;color:var(--accent);line-height:1;transition:color 0.3s;}
+        .sensor-card.anomaly .sensor-value{color:var(--danger);}
+        .sensor-unit{font-family:'Share Tech Mono',monospace;font-size:0.75rem;color:var(--text3);margin-top:6px;letter-spacing:1px;}
+        .sensor-bar{margin-top:14px;height:2px;background:var(--border2);border-radius:1px;overflow:hidden;}
+        .sensor-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:1px;transition:width 0.6s ease,background 0.3s;width:0%;}
+        .sensor-card.anomaly .sensor-bar-fill{background:linear-gradient(90deg,var(--warn),var(--danger));}
+        .ml-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:2px;font-family:'Orbitron',monospace;font-size:0.72rem;font-weight:700;letter-spacing:2px;border:1px solid;width:fit-content;}
+        .ml-badge.normal{color:var(--accent3);border-color:var(--accent3);background:rgba(0,255,157,0.08);box-shadow:0 0 16px rgba(0,255,157,0.1);}
+        .ml-badge.anomaly{color:var(--danger);border-color:var(--danger);background:rgba(255,45,85,0.08);animation:flash 1.5s ease-in-out infinite;}
+        @keyframes flash{0%,100%{box-shadow:0 0 16px rgba(255,45,85,0.15);}50%{box-shadow:0 0 30px rgba(255,45,85,0.4);}}
+        .score-display{background:var(--bg);border:1px solid var(--border2);border-radius:2px;padding:14px;margin-top:16px;}
+        .score-label{font-family:'Share Tech Mono',monospace;font-size:0.62rem;color:var(--text3);letter-spacing:1.5px;margin-bottom:6px;}
+        .score-value{font-family:'Orbitron',monospace;font-size:1.4rem;font-weight:700;color:var(--text);}
+        .diagnostic-content{font-family:'Share Tech Mono',monospace;font-size:0.78rem;line-height:1.9;color:var(--text);white-space:pre-wrap;min-height:140px;}
+        .typing-indicator{display:flex;gap:4px;align-items:center;padding:8px 0;}
+        .typing-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);animation:typing 1.2s ease-in-out infinite;}
+        .typing-dot:nth-child(2){animation-delay:0.2s;}.typing-dot:nth-child(3){animation-delay:0.4s;}
+        @keyframes typing{0%,100%{opacity:0.2;transform:translateY(0);}50%{opacity:1;transform:translateY(-4px);}}
+
+        /* PAGE 2 */
+        .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+        .stat-card{background:var(--bg);border:1px solid var(--border2);border-radius:2px;padding:16px;text-align:center;}
+        .stat-value{font-family:'Orbitron',monospace;font-size:1.8rem;font-weight:700;color:var(--accent);}
+        .stat-value.danger{color:var(--danger);} .stat-value.warn{color:var(--warn);}
+        .stat-label{font-family:'Share Tech Mono',monospace;font-size:0.62rem;color:var(--text3);letter-spacing:1.5px;margin-top:6px;}
+        .history-table{width:100%;border-collapse:collapse;}
+        .history-table th{font-family:'Share Tech Mono',monospace;font-size:0.62rem;letter-spacing:2px;color:var(--text3);padding:10px 16px;border-bottom:1px solid var(--border);text-align:left;text-transform:uppercase;}
+        .history-table td{font-family:'Share Tech Mono',monospace;font-size:0.72rem;color:var(--text2);padding:12px 16px;border-bottom:1px solid var(--border2);vertical-align:middle;}
+        .history-table tr:hover td{background:rgba(0,212,255,0.02);}
+        .badge-sm{font-family:'Orbitron',monospace;font-size:0.58rem;letter-spacing:1.5px;padding:3px 10px;border-radius:2px;border:1px solid;}
+        .badge-sm.ok{color:var(--accent3);border-color:var(--accent3);background:rgba(0,255,157,0.08);}
+        .badge-sm.anom{color:var(--danger);border-color:var(--danger);background:rgba(255,45,85,0.08);}
+        .empty-state{text-align:center;padding:48px 20px;font-family:'Share Tech Mono',monospace;font-size:0.75rem;color:var(--text3);letter-spacing:1px;}
+
+        /* PAGE 3 */
+        .config-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+        .config-full{grid-column:span 2;}
+        .config-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border2);}
+        .config-row:last-child{border-bottom:none;}
+        .config-label{font-family:'Share Tech Mono',monospace;font-size:0.72rem;color:var(--text2);letter-spacing:1px;}
+        .config-sub{font-family:'Share Tech Mono',monospace;font-size:0.6rem;color:var(--text3);margin-top:3px;}
+        .config-input{background:var(--bg);border:1px solid var(--border);border-radius:2px;color:var(--accent);font-family:'Orbitron',monospace;font-size:0.85rem;padding:8px 14px;width:120px;text-align:center;outline:none;transition:border-color 0.2s;}
+        .config-input:focus{border-color:var(--accent);box-shadow:var(--glow);}
+        .config-select{background:var(--bg);border:1px solid var(--border);border-radius:2px;color:var(--accent);font-family:'Share Tech Mono',monospace;font-size:0.72rem;padding:8px 14px;outline:none;cursor:pointer;}
+        .toggle{width:44px;height:22px;background:var(--border);border-radius:11px;position:relative;cursor:pointer;transition:background 0.3s;border:none;}
+        .toggle.on{background:var(--accent2);box-shadow:0 0 10px rgba(0,144,204,0.4);}
+        .toggle::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;background:#fff;border-radius:50%;transition:left 0.3s;}
+        .toggle.on::after{left:25px;}
+        .toggle-wrap{display:flex;align-items:center;gap:12px;}
+        .toggle-label{font-family:'Share Tech Mono',monospace;font-size:0.65rem;color:var(--text3);}
+        .save-btn-wrap{margin-top:20px;text-align:right;}
+        .info-box{background:rgba(0,212,255,0.04);border:1px solid rgba(0,212,255,0.15);border-radius:2px;padding:16px;}
+        .info-box p{font-family:'Share Tech Mono',monospace;font-size:0.7rem;color:var(--text2);line-height:1.8;letter-spacing:0.5px;}
+        .info-box p span{color:var(--accent);}
+
+        footer{position:relative;z-index:1;border-top:1px solid var(--border2);padding:14px 40px;display:flex;align-items:center;justify-content:space-between;background:rgba(5,10,15,0.8);}
+        .footer-text{font-family:'Share Tech Mono',monospace;font-size:0.65rem;color:var(--text3);letter-spacing:1px;}
+        .footer-text span{color:var(--text2);}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+        .fade-in{animation:fadeIn 0.4s ease forwards;}
+    </style>
+</head>
+<body>
+<div class="scan-line" id="scanLine"></div>
+
+<header>
+    <div class="header-top">
+        <div class="logo-area">
+            <div class="logo-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#00d4ff" stroke-width="1.5">
+                    <path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/>
+                </svg>
+            </div>
+            <div class="logo-text">
+                <h1>Industrial AI Monitor</h1>
+                <p>PREDICTIVE MAINTENANCE SYSTEM · v2.4.1</p>
+            </div>
+        </div>
+        <div class="header-status">
+            <div class="status-item"><div class="pulse-dot"></div><span>ML MODEL ACTIVE</span></div>
+            <div class="status-item"><div class="pulse-dot"></div><span>FASTAPI RUNNING</span></div>
+            <div class="status-item" style="color:var(--text3);font-family:'Share Tech Mono',monospace;font-size:0.72rem;"><span id="clock">--:--:--</span></div>
+        </div>
+    </div>
+    <div class="header-bar">
+        <div class="nav-tab active" onclick="switchPage('surveillance',this)">SURVEILLANCE</div>
+        <div class="nav-tab" onclick="switchPage('historique',this)">HISTORIQUE</div>
+        <div class="nav-tab" onclick="switchPage('configuration',this)">CONFIGURATION</div>
+    </div>
+</header>
+
+<!-- PAGE 1 -->
+<div class="page active" id="page-surveillance">
+<main>
+    <div class="actions-bar">
+        <div class="section-label">// ANALYSE TEMPS RÉEL — ISOLATION FOREST + LLM</div>
+        <div class="btn-group">
+            <button class="btn btn-primary" onclick="analyze(false)" id="btn-normal">▶ ANALYSER CAPTEURS</button>
+            <button class="btn btn-danger" onclick="analyze(true)" id="btn-anomaly">⚠ SIMULER ANOMALIE</button>
+        </div>
+    </div>
+    <div class="grid-main">
+        <div class="panel span3">
+            <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+            <div class="panel-header"><div class="panel-title">◈ DONNÉES CAPTEURS IoT</div><div class="panel-tag" id="timestamp">AWAITING DATA...</div></div>
+            <div class="panel-body">
+                <div class="sensors-grid">
+                    <div class="sensor-card" id="card-temp"><div class="sensor-label">Température</div><div class="sensor-value" id="temp">--</div><div class="sensor-unit">DEGRÉS CELSIUS</div><div class="sensor-bar"><div class="sensor-bar-fill" id="bar-temp"></div></div></div>
+                    <div class="sensor-card" id="card-vib"><div class="sensor-label">Vibration</div><div class="sensor-value" id="vib">--</div><div class="sensor-unit">MM / SECONDE</div><div class="sensor-bar"><div class="sensor-bar-fill" id="bar-vib"></div></div></div>
+                    <div class="sensor-card" id="card-pres"><div class="sensor-label">Pression</div><div class="sensor-value" id="pres">--</div><div class="sensor-unit">BAR</div><div class="sensor-bar"><div class="sensor-bar-fill" id="bar-pres"></div></div></div>
+                </div>
+            </div>
+        </div>
+        <div class="panel span1">
+            <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+            <div class="panel-header"><div class="panel-title">◈ DÉTECTION ML</div><div class="panel-tag">ISOLATION FOREST</div></div>
+            <div class="panel-body">
+                <div id="badge-status"><div class="ml-badge normal"><span>◉</span> AWAITING</div></div>
+                <div class="score-display"><div class="score-label">ANOMALY SCORE</div><div class="score-value" id="score">-.----</div></div>
+            </div>
+        </div>
+        <div class="panel span2">
+            <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+            <div class="panel-header"><div class="panel-title">◈ DIAGNOSTIC IA — LLM AGENT</div><div class="panel-tag">GROQ · LLAMA 3.3</div></div>
+            <div class="panel-body"><div class="diagnostic-content" id="diagnostic"><span style="color:var(--text3);font-size:0.75rem;">// En attente d'analyse...<br>// Appuyez sur ANALYSER CAPTEURS pour démarrer</span></div></div>
+        </div>
+    </div>
+</main>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page" id="page-historique">
+<main>
+    <div class="actions-bar">
+        <div class="section-label">// HISTORIQUE DES ANALYSES</div>
+        <div class="btn-group"><button class="btn btn-ghost" onclick="clearHistory()">✕ EFFACER HISTORIQUE</button></div>
+    </div>
+    <div style="display:grid;gap:16px;">
+        <div class="panel">
+            <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+            <div class="panel-header"><div class="panel-title">◈ STATISTIQUES SESSION</div><div class="panel-tag" id="hist-session">SESSION EN COURS</div></div>
+            <div class="panel-body">
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-value" id="stat-total">0</div><div class="stat-label">ANALYSES TOTALES</div></div>
+                    <div class="stat-card"><div class="stat-value danger" id="stat-anomalies">0</div><div class="stat-label">ANOMALIES DÉTECTÉES</div></div>
+                    <div class="stat-card"><div class="stat-value warn" id="stat-rate">0%</div><div class="stat-label">TAUX D'ANOMALIE</div></div>
+                    <div class="stat-card"><div class="stat-value" id="stat-last" style="font-size:1rem;">--</div><div class="stat-label">DERNIÈRE ANALYSE</div></div>
+                </div>
+            </div>
+        </div>
+        <div class="panel">
+            <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+            <div class="panel-header"><div class="panel-title">◈ JOURNAL DES ÉVÉNEMENTS</div><div class="panel-tag" id="hist-count">0 ENTRÉES</div></div>
+            <div class="panel-body" style="padding:0;">
+                <div class="empty-state" id="empty-hist">// AUCUNE ANALYSE ENREGISTRÉE<br><span style="color:var(--text3);font-size:0.65rem;">Lancez une analyse depuis l'onglet SURVEILLANCE</span></div>
+                <table class="history-table" id="history-table" style="display:none;">
+                    <thead><tr><th>#</th><th>HEURE</th><th>TEMP (°C)</th><th>VIB (mm/s)</th><th>PRES (bar)</th><th>SCORE</th><th>STATUT</th></tr></thead>
+                    <tbody id="history-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+</div>
+
+<!-- PAGE 3 -->
+<div class="page" id="page-configuration">
+<main>
+    <div class="actions-bar"><div class="section-label">// PARAMÈTRES SYSTÈME</div></div>
+    <div class="config-grid">
+        <div class="panel">
+            <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+            <div class="panel-header"><div class="panel-title">◈ SEUILS D'ALERTE</div><div class="panel-tag">CAPTEURS IoT</div></div>
+            <div class="panel-body">
+                <div class="config-row"><div><div class="config-label">TEMPÉRATURE MAX</div><div class="config-sub">Seuil critique en °C</div></div><input class="config-input" id="cfg-temp" type="number" value="85"></div>
+                <div class="config-row"><div><div class="config-label">VIBRATION MAX</div><div class="config-sub">Seuil critique en mm/s</div></div><input class="config-input" id="cfg-vib" type="number" value="8"></div>
+                <div class="config-row"><div><div class="config-label">PRESSION MIN</div><div class="config-sub">Seuil critique en bar</div></div><input class="config-input" id="cfg-pres" type="number" value="2"></div>
+                <div class="save-btn-wrap"><button class="btn btn-primary" onclick="saveConfig(event)">✓ SAUVEGARDER</button></div>
+            </div>
+        </div>
+        <div class="panel">
+            <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+            <div class="panel-header"><div class="panel-title">◈ MODÈLE IA</div><div class="panel-tag">LLM AGENT</div></div>
+            <div class="panel-body">
+                <div class="config-row"><div><div class="config-label">PROVIDER</div><div class="config-sub">API LLM utilisée</div></div><select class="config-select"><option>GROQ API</option><option>CLAUDE API</option><option>OPENAI API</option></select></div>
+                <div class="config-row"><div><div class="config-label">MODÈLE</div><div class="config-sub">Modèle de langage</div></div><select class="config-select"><option>LLAMA 3.3 70B</option><option>LLAMA 3 70B</option><option>MIXTRAL 8x7B</option></select></div>
+                <div class="config-row"><div><div class="config-label">CONTAMINATION ML</div><div class="config-sub">Taux attendu d'anomalies</div></div><input class="config-input" type="number" step="0.01" value="0.05"></div>
+                <div class="save-btn-wrap"><button class="btn btn-primary" onclick="saveConfig(event)">✓ SAUVEGARDER</button></div>
+            </div>
+        </div>
+        <div class="panel config-full">
+            <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+            <div class="panel-header"><div class="panel-title">◈ OPTIONS SYSTÈME</div><div class="panel-tag">COMPORTEMENT</div></div>
+            <div class="panel-body">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 40px;">
+                    <div class="config-row"><div><div class="config-label">SAUVEGARDE AUTO</div><div class="config-sub">Enregistrer chaque analyse</div></div><div class="toggle-wrap"><button class="toggle on" id="t1" onclick="toggleOpt(this,'l1')"></button><div class="toggle-label" id="l1">ACTIF</div></div></div>
+                    <div class="config-row"><div><div class="config-label">ALERTES SONORES</div><div class="config-sub">Son en cas d'anomalie</div></div><div class="toggle-wrap"><button class="toggle" id="t2" onclick="toggleOpt(this,'l2')"></button><div class="toggle-label" id="l2">INACTIF</div></div></div>
+                    <div class="config-row"><div><div class="config-label">MODE SIMULATION</div><div class="config-sub">Utiliser données simulées</div></div><div class="toggle-wrap"><button class="toggle on" id="t3" onclick="toggleOpt(this,'l3')"></button><div class="toggle-label" id="l3">ACTIF</div></div></div>
+                    <div class="config-row"><div><div class="config-label">RAPPORT AUTO</div><div class="config-sub">Générer rapport à chaque anomalie</div></div><div class="toggle-wrap"><button class="toggle" id="t4" onclick="toggleOpt(this,'l4')"></button><div class="toggle-label" id="l4">INACTIF</div></div></div>
+                </div>
+            </div>
+        </div>
+        <div class="panel config-full">
+            <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+            <div class="panel-header"><div class="panel-title">◈ INFORMATIONS SYSTÈME</div></div>
+            <div class="panel-body">
+                <div class="info-box">
+                    <p>
+                        STACK TECHNIQUE : <span>Python 3.13 · FastAPI · Scikit-learn · Groq API</span><br>
+                        MODÈLE ML : <span>Isolation Forest (contamination=0.05, n_estimators=100)</span><br>
+                        ENTRAÎNEMENT : <span>300 échantillons normaux au démarrage du serveur</span><br>
+                        PIPELINE : <span>Capteurs IoT → Isolation Forest → LLM → Diagnostic structuré</span><br>
+                        AUTEUR : <span>Rachid Bourjila — ENSGSI Nancy / Mines Rabat · Industrie 4.0</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</div>
+
+<footer>
+    <div class="footer-text">RACHID BOURJILA · <span>ENSGSI NANCY / MINES RABAT</span> · INDUSTRIE 4.0</div>
+    <div class="footer-text">STACK: <span>PYTHON · FASTAPI · SCIKIT-LEARN · GROQ API</span></div>
+</footer>
+
+<script>
+    setInterval(()=>document.getElementById('clock').textContent=new Date().toTimeString().slice(0,8),1000);
+    document.getElementById('clock').textContent=new Date().toTimeString().slice(0,8);
+
+    function switchPage(name,tab){
+        document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+        document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+        document.getElementById('page-'+name).classList.add('active');
+        tab.classList.add('active');
+        if(name==='historique') renderHistory();
+    }
+
+    let histData=[];
+
+    function renderHistory(){
+        const total=histData.length;
+        const anom=histData.filter(h=>h.anomaly).length;
+        document.getElementById('stat-total').textContent=total;
+        document.getElementById('stat-anomalies').textContent=anom;
+        document.getElementById('stat-rate').textContent=total>0?Math.round((anom/total)*100)+'%':'0%';
+        document.getElementById('stat-last').textContent=total>0?histData[0].time:'--';
+        document.getElementById('hist-count').textContent=total+' ENTRÉES';
+        const empty=document.getElementById('empty-hist');
+        const table=document.getElementById('history-table');
+        if(total===0){empty.style.display='block';table.style.display='none';return;}
+        empty.style.display='none';table.style.display='table';
+        document.getElementById('history-tbody').innerHTML=histData.map(h=>`
+            <tr><td style="color:var(--text3);">#${String(h.id).padStart(3,'0')}</td><td>${h.time}</td>
+            <td style="color:${h.anomaly?'var(--danger)':'var(--accent)'};">${h.temp}</td>
+            <td style="color:${h.anomaly?'var(--danger)':'var(--accent)'};">${h.vib}</td>
+            <td style="color:${h.anomaly?'var(--danger)':'var(--accent)'};">${h.pres}</td>
+            <td style="color:var(--text3);">${h.score}</td>
+            <td><span class="badge-sm ${h.anomaly?'anom':'ok'}">${h.anomaly?'ANOMALIE':'NORMAL'}</span></td></tr>
+        `).join('');
+    }
+
+    function clearHistory(){histData=[];renderHistory();}
+
+    function saveConfig(e){
+        const btn=e.target; const orig=btn.textContent;
+        btn.textContent='✓ SAUVEGARDÉ'; btn.style.color='var(--accent3)'; btn.style.borderColor='var(--accent3)';
+        setTimeout(()=>{btn.textContent=orig;btn.style.color='';btn.style.borderColor='';},2000);
+    }
+
+    function toggleOpt(btn,labelId){
+        const on=btn.classList.toggle('on');
+        const el=document.getElementById(labelId);
+        el.textContent=on?'ACTIF':'INACTIF';
+        el.style.color=on?'var(--accent3)':'var(--text3)';
+    }
+
+    async function analyze(forceAnomaly){
+        const btnN=document.getElementById('btn-normal');
+        const btnA=document.getElementById('btn-anomaly');
+        const scanLine=document.getElementById('scanLine');
+        btnN.disabled=true; btnA.disabled=true; scanLine.classList.add('active');
+        ['temp','vib','pres'].forEach(id=>{
+            document.getElementById('card-'+id).classList.remove('anomaly');
+            document.getElementById('bar-'+id).style.width='0%';
+        });
+        document.getElementById('diagnostic').innerHTML=`<div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div><span style="color:var(--text3);font-size:0.75rem;">// Agent LLM en cours d'analyse...</span>`;
+        try{
+            const res=await fetch('/analyze?force_anomaly='+forceAnomaly);
+            const data=await res.json();
+            const s=data.sensor_data; const r=data.anomaly_result; const isA=r.is_anomaly;
+            histData.unshift({id:histData.length+1,time:new Date().toLocaleTimeString('fr-FR'),temp:s.temperature,vib:s.vibration,pres:s.pressure,score:r.anomaly_score,anomaly:isA});
+            setTimeout(()=>{
+                document.getElementById('temp').textContent=s.temperature;
+                document.getElementById('vib').textContent=s.vibration;
+                document.getElementById('pres').textContent=s.pressure;
+                setTimeout(()=>{
+                    document.getElementById('bar-temp').style.width=Math.min(100,((s.temperature-50)/80)*100)+'%';
+                    document.getElementById('bar-vib').style.width=Math.min(100,(s.vibration/15)*100)+'%';
+                    document.getElementById('bar-pres').style.width=Math.min(100,(s.pressure/7)*100)+'%';
+                },100);
+                if(isA) ['card-temp','card-vib','card-pres'].forEach(id=>document.getElementById(id).classList.add('anomaly'));
+                document.getElementById('timestamp').textContent=new Date().toLocaleTimeString('fr-FR');
+            },200);
+            setTimeout(()=>{
+                document.getElementById('badge-status').innerHTML=isA
+                    ?`<div class="ml-badge anomaly fade-in"><span>⚠</span> ANOMALIE</div>`
+                    :`<div class="ml-badge normal fade-in"><span>◉</span> NORMAL</div>`;
+                document.getElementById('score').textContent=r.anomaly_score;
+            },400);
+            setTimeout(()=>{
+                document.getElementById('diagnostic').innerHTML=`<div class="fade-in" style="font-family:'Share Tech Mono',monospace;font-size:0.78rem;line-height:1.9;color:var(--text);white-space:pre-wrap;">${data.diagnostic}</div>`;
+            },600);
+        }catch(e){document.getElementById('diagnostic').textContent='// ERREUR: '+e.message;}
+        scanLine.classList.remove('active'); btnN.disabled=false; btnA.disabled=false;
+    }
+</script>
+</body>
+</html>
