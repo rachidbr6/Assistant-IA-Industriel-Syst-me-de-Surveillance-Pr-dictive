@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assistant IA industriel : supervision</title>
+  <meta name="description" content="Surveillance prédictive, diagnostic et ordres de travail pour les utilités d'un atelier d'usinage (usine simulée).">
+  <link rel="preload" href="/static/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/barlow-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/css/app.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%233a3e41'/%3E%3Cpath d='M6 22h20M9 22V12h5v10M18 22V8h5v14' stroke='%23e9eae6' stroke-width='2.5' fill='none'/%3E%3C/svg%3E">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <strong>Assistant IA industriel</strong>
+      <span>Atelier d'usinage, utilités</span>
+    </div>
+    <nav class="nav" id="nav" aria-label="Écrans"></nav>
+    <div class="clock" aria-live="off">
+      <div class="time" id="clock">–</div>
+      <div class="meta"><span id="speed">Temps simulé</span><span class="link-dot off" id="link" title="Connexion au flux temps réel"></span></div>
+    </div>
+  </header>
+  <section class="banner" id="banner" aria-label="Alarme en tête de liste" aria-live="polite"></section>
+  <main id="view" tabindex="-1"></main>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="/static/js/app.js" defer></script>
+</body>
+</html>
