@@ -1,0 +1,319 @@
+{
+ "generated_at": "2026-12-25T22:25:34Z",
+ "protocol": {
+  "scenarios_per_fault": 20,
+  "seed_base": 0,
+  "tick_seconds": 30,
+  "healthy_before_fault_min": 75.0,
+  "fault_ramp_min": 80.0,
+  "healthy_days_per_machine": 14.0
+ },
+ "machines": {
+  "P-101": {
+   "name": "Pompe de refroidissement",
+   "training": {
+    "ticks": 7200,
+    "fit_samples": 5033,
+    "calibration_samples": 2157,
+    "features": 12,
+    "far_target": 0.005,
+    "r2": {
+     "temp": 0.947,
+     "vib": 0.45,
+     "pressure": 0.855,
+     "flow": 0.977,
+     "current": 0.964
+    }
+   },
+   "faults": [
+    {
+     "fault": "bearing_wear",
+     "label": "Usure de roulement",
+     "scenarios": 20,
+     "detected": 20,
+     "detection_rate": 1.0,
+     "false_alarms_before_fault": 0,
+     "limit_alarm_fired": 20,
+     "median_delay_min": 32.2,
+     "median_severity": 0.24,
+     "diagnosis_at_alarm": 0.95,
+     "diagnosis_10min_later": 1.0,
+     "confusions": {
+      "misalignment": 1
+     },
+     "median_lead_min": 34.8
+    },
+    {
+     "fault": "misalignment",
+     "label": "Désalignement de l'accouplement",
+     "scenarios": 20,
+     "detected": 20,
+     "detection_rate": 1.0,
+     "false_alarms_before_fault": 0,
+     "limit_alarm_fired": 20,
+     "median_delay_min": 21.0,
+     "median_severity": 0.122,
+     "diagnosis_at_alarm": 0.95,
+     "diagnosis_10min_later": 0.95,
+     "confusions": {
+      "bearing_wear": 1
+     },
+     "median_lead_min": 61.0
+    },
+    {
+     "fault": "cavitation",
+     "label": "Cavitation",
+     "scenarios": 20,
+     "detected": 20,
+     "detection_rate": 1.0,
+     "false_alarms_before_fault": 0,
+     "limit_alarm_fired": 20,
+     "median_delay_min": 14.2,
+     "median_severity": 0.067,
+     "diagnosis_at_alarm": 0.9,
+     "diagnosis_10min_later": 1.0,
+     "confusions": {
+      "bearing_wear": 1,
+      "misalignment": 1
+     },
+     "median_lead_min": 57.0
+    }
+   ],
+   "healthy": {
+    "days": 14.0,
+    "ai_alarms": 0,
+    "limit_alarms": 0,
+    "ticks_above_threshold": 0.00417,
+    "ai_alarms_per_day": 0.0
+   }
+  },
+  "C-201": {
+   "name": "Compresseur d'air à vis",
+   "training": {
+    "ticks": 7200,
+    "fit_samples": 5033,
+    "calibration_samples": 2157,
+    "features": 9,
+    "far_target": 0.005,
+    "r2": {
+     "temp": 0.962,
+     "vib": 0.244,
+     "pressure": 0.0,
+     "current": 0.981
+    }
+   },
+   "faults": [
+    {
+     "fault": "overheating",
+     "label": "Défaut de refroidissement",
+     "scenarios": 20,
+     "detected": 19,
+     "detection_rate": 0.95,
+     "false_alarms_before_fault": 1,
+     "limit_alarm_fired": 20,
+     "median_delay_min": 26.0,
+     "median_severity": 0.171,
+     "diagnosis_at_alarm": 1.0,
+     "diagnosis_10min_later": 1.0,
+     "confusions": {},
+     "median_lead_min": 50.5
+    },
+    {
+     "fault": "air_leak",
+     "label": "Fuite sur le réseau d'air",
+     "scenarios": 20,
+     "detected": 20,
+     "detection_rate": 1.0,
+     "false_alarms_before_fault": 0,
+     "limit_alarm_fired": 20,
+     "median_delay_min": 24.5,
+     "median_severity": 0.155,
+     "diagnosis_at_alarm": 0.95,
+     "diagnosis_10min_later": 0.95,
+     "confusions": {
+      "overheating": 1
+     },
+     "median_lead_min": 47.0
+    },
+    {
+     "fault": "bearing_wear",
+     "label": "Usure de roulement",
+     "scenarios": 20,
+     "detected": 20,
+     "detection_rate": 1.0,
+     "false_alarms_before_fault": 0,
+     "limit_alarm_fired": 20,
+     "median_delay_min": 26.0,
+     "median_severity": 0.171,
+     "diagnosis_at_alarm": 0.95,
+     "diagnosis_10min_later": 1.0,
+     "confusions": {
+      "null": 1
+     },
+     "median_lead_min": 43.0
+    }
+   ],
+   "healthy": {
+    "days": 14.0,
+    "ai_alarms": 0,
+    "limit_alarms": 0,
+    "ticks_above_threshold": 0.00494,
+    "ai_alarms_per_day": 0.0
+   }
+  },
+  "M-301": {
+   "name": "Convoyeur à bande",
+   "training": {
+    "ticks": 7200,
+    "fit_samples": 5033,
+    "calibration_samples": 2157,
+    "features": 10,
+    "far_target": 0.005,
+    "r2": {
+     "temp": 0.98,
+     "vib": 0.213,
+     "current": 0.937,
+     "speed": 0.0
+    }
+   },
+   "faults": [
+    {
+     "fault": "overload",
+     "label": "Surcharge du convoyeur",
+     "scenarios": 20,
+     "detected": 20,
+     "detection_rate": 1.0,
+     "false_alarms_before_fault": 0,
+     "limit_alarm_fired": 9,
+     "median_delay_min": 13.5,
+     "median_severity": 0.061,
+     "diagnosis_at_alarm": 1.0,
+     "diagnosis_10min_later": 1.0,
+     "confusions": {},
+     "median_lead_min": 72.0
+    },
+    {
+     "fault": "belt_slip",
+     "label": "Patinage de la bande",
+     "scenarios": 20,
+     "detected": 20,
+     "detection_rate": 1.0,
+     "false_alarms_before_fault": 0,
+     "limit_alarm_fired": 20,
+     "median_delay_min": 17.0,
+     "median_severity": 0.088,
+     "diagnosis_at_alarm": 1.0,
+     "diagnosis_10min_later": 1.0,
+     "confusions": {},
+     "median_lead_min": 44.0
+    },
+    {
+     "fault": "bearing_wear",
+     "label": "Usure de roulement",
+     "scenarios": 20,
+     "detected": 20,
+     "detection_rate": 1.0,
+     "false_alarms_before_fault": 0,
+     "limit_alarm_fired": 20,
+     "median_delay_min": 30.5,
+     "median_severity": 0.219,
+     "diagnosis_at_alarm": 1.0,
+     "diagnosis_10min_later": 1.0,
+     "confusions": {},
+     "median_lead_min": 39.8
+    }
+   ],
+   "healthy": {
+    "days": 14.0,
+    "ai_alarms": 1,
+    "limit_alarms": 0,
+    "ticks_above_threshold": 0.00826,
+    "ai_alarms_per_day": 0.071
+   }
+  },
+  "V-401": {
+   "name": "Ventilateur d'extraction",
+   "training": {
+    "ticks": 7200,
+    "fit_samples": 5033,
+    "calibration_samples": 2157,
+    "features": 9,
+    "far_target": 0.005,
+    "r2": {
+     "temp": 0.852,
+     "vib": 0.16,
+     "current": 0.952,
+     "airflow": 0.99
+    }
+   },
+   "faults": [
+    {
+     "fault": "imbalance",
+     "label": "Balourd de la roue",
+     "scenarios": 20,
+     "detected": 20,
+     "detection_rate": 1.0,
+     "false_alarms_before_fault": 0,
+     "limit_alarm_fired": 20,
+     "median_delay_min": 23.0,
+     "median_severity": 0.141,
+     "diagnosis_at_alarm": 0.85,
+     "diagnosis_10min_later": 0.95,
+     "confusions": {
+      "bearing_wear": 3
+     },
+     "median_lead_min": 43.2
+    },
+    {
+     "fault": "filter_clogging",
+     "label": "Colmatage des filtres",
+     "scenarios": 20,
+     "detected": 20,
+     "detection_rate": 1.0,
+     "false_alarms_before_fault": 0,
+     "limit_alarm_fired": 20,
+     "median_delay_min": 15.2,
+     "median_severity": 0.074,
+     "diagnosis_at_alarm": 1.0,
+     "diagnosis_10min_later": 1.0,
+     "confusions": {},
+     "median_lead_min": 56.0
+    },
+    {
+     "fault": "bearing_wear",
+     "label": "Usure de roulement",
+     "scenarios": 20,
+     "detected": 20,
+     "detection_rate": 1.0,
+     "false_alarms_before_fault": 0,
+     "limit_alarm_fired": 20,
+     "median_delay_min": 23.5,
+     "median_severity": 0.146,
+     "diagnosis_at_alarm": 0.8,
+     "diagnosis_10min_later": 0.9,
+     "confusions": {
+      "imbalance": 4
+     },
+     "median_lead_min": 46.0
+    }
+   ],
+   "healthy": {
+    "days": 14.0,
+    "ai_alarms": 0,
+    "limit_alarms": 0,
+    "ticks_above_threshold": 0.00521,
+    "ai_alarms_per_day": 0.0
+   }
+  }
+ },
+ "overall": {
+  "scenarios": 240,
+  "detection_rate": 0.9958,
+  "diagnosis_at_alarm": 0.9456,
+  "diagnosis_10min_later": 0.9791,
+  "false_alarms_per_machine_day": 0.018,
+  "median_delay_min": 23.25,
+  "median_lead_min": 46.5,
+  "seconds": 112.1
+ }
+}
