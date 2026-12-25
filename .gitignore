@@ -1,1 +1,13 @@
+# Secrets
 .env
+
+# Trained models (rebuilt at start-up or at image build) and local databases
+models/
+*.db
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
